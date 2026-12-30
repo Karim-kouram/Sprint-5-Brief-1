@@ -1,165 +1,140 @@
+# 🌿 FloraDesk Shop
 
-# 🌱 FloraDesk – Base de données
+## 📌 Présentation du projet
 
-## 1. Présentation du projet
+**FloraDesk Shop** est une boutique en ligne développée pour la jardinerie FloraDesk. Elle permet aux visiteurs de consulter les plantes disponibles, aux clients de passer des commandes et aux gestionnaires de gérer le catalogue et les commandes.
 
-FloraDesk est une application de gestion de pépinière permettant de gérer les plantes, les catégories, les fournisseurs, les clients et les commandes.
+Ce projet fait suite à FloraDesk Admin (Sprint 4) et utilise la même base de données.
 
-La base de données est conçue avec MySQL 8.4 et permet d'assurer la cohérence des données grâce aux clés primaires, clés étrangères et contraintes d'intégrité.
+## 🎯 Objectifs du projet
 
-## 2. Technologies utilisées
+- Concevoir l'application avec UML.
+- Développer le Back-End en PHP orienté objet (POO).
+- Utiliser MySQL pour la gestion des données.
+- Utiliser PDO pour communiquer avec la base de données.
+- Mettre en place un système d'authentification.
+- Permettre aux clients de commander des plantes et de suivre leurs commandes.
+- Permettre au gestionnaire de gérer les plantes et les commandes.
 
-- MySQL 8.4
-- Docker
-- Docker Compose
-- phpMyAdmin 5.2
-- dbdiagram.io (modélisation ERD)
+## 👥 Acteurs de l'application
 
-## 3. Modèle des tables
+### 1. Visiteur
+- Consulter le catalogue des plantes.
+- Rechercher une plante.
+- Créer un compte client.
 
-La base de données FloraDesk contient 7 tables :
+### 2. Client
+- Se connecter à son compte.
+- Consulter le catalogue.
+- Rechercher des plantes.
+- Commander des plantes.
+- Consulter et suivre ses commandes.
 
-### 3.1 Table `categories`
+### 3. Gestionnaire
+- Se connecter à son compte.
+- Ajouter, modifier et supprimer des plantes.
+- Gérer le catalogue.
+- Consulter les commandes.
+- Traiter et mettre à jour les commandes.
 
-Stocke les différentes catégories de plantes.
+## 📊 Conception UML
 
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| id | INT | PK, AUTO_INCREMENT |
-| nom | VARCHAR(100) | UNIQUE, NOT NULL |
+La conception de FloraDesk Shop est réalisée à l'aide de diagrammes UML.
 
-### 3.2 Table `plantes`
+### 1. Diagramme de cas d'utilisation
 
-Stocke les informations relatives aux plantes.
+Ce diagramme représente les interactions entre les trois acteurs (Visiteur, Client et Gestionnaire) et les fonctionnalités de l'application.
 
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| id | INT | PK, AUTO_INCREMENT |
-| nom | VARCHAR(100) | NOT NULL |
-| prix_vente | DECIMAL(10,2) | NOT NULL, CHECK > 0 |
-| stock | INT | NOT NULL, DEFAULT 0, CHECK >= 0 |
-| seuil_alerte | INT | NOT NULL, DEFAULT 5 |
-| categorie_id | INT | FK → categories.id |
+![Diagramme de cas d'utilisation](docs/diagramme-cas-utilisation.png)
 
-### 3.3 Table `fournisseurs`
+### 2. Diagramme de classes
 
-Stocke les informations des fournisseurs.
+Ce diagramme représente la structure de l'application, les différentes classes, leurs attributs, leurs méthodes et les relations entre elles.
 
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| id | INT | PK, AUTO_INCREMENT |
-| nom | VARCHAR(100) | NOT NULL |
-| ville | VARCHAR(100) | NOT NULL |
-| telephone | VARCHAR(20) | NOT NULL |
+![Diagramme de classes](docs/diagramme-classes.png)
 
-### 3.4 Table `plante_fournisseur`
+## 🛠️ Technologies utilisées
 
-Table de liaison entre les plantes et les fournisseurs (relation N:N).
+| Technologie | Utilisation |
+|---|---|
+| PHP 8 | Back-End |
+| PHP POO | Programmation orientée objet |
+| MySQL | Base de données |
+| PDO | Connexion à la base de données |
+| HTML5 | Structure des pages |
+| CSS3 | Mise en forme |
+| JavaScript | Interactions |
+| Git & GitHub | Gestion de versions |
 
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| plante_id | INT | PK, FK → plantes.id |
-| fournisseur_id | INT | PK, FK → fournisseurs.id |
-| prix_achat | DECIMAL(10,2) | NOT NULL, CHECK > 0 |
-
-La clé primaire est composée de `plante_id` et `fournisseur_id`.
-
-### 3.5 Table `clients`
-
-Stocke les informations des clients.
-
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| id | INT | PK, AUTO_INCREMENT |
-| nom | VARCHAR(100) | NOT NULL |
-| ville | VARCHAR(100) | NOT NULL |
-| telephone | VARCHAR(20) | NOT NULL |
-| email | VARCHAR(150) | UNIQUE, NOT NULL |
-
-### 3.6 Table `commandes`
-
-Stocke les commandes passées par les clients.
-
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| id | INT | PK, AUTO_INCREMENT |
-| date_commande | DATE | NOT NULL |
-| statut | ENUM | en attente, livrée, annulée |
-| client_id | INT | FK → clients.id |
-
-### 3.7 Table `commande_plante`
-
-Table de liaison entre les commandes et les plantes (relation N:N).
-
-| Attribut | Type | Clé / Contrainte |
-|---|---|---|
-| commande_id | INT | PK, FK → commandes.id |
-| plante_id | INT | PK, FK → plantes.id |
-| quantite | INT | NOT NULL, CHECK >= 1 |
-| prix_unitaire | DECIMAL(10,2) | NOT NULL, CHECK > 0 |
-
-La clé primaire est composée de `commande_id` et `plante_id`.
-
-Le prix unitaire conserve le prix de la plante au moment de la commande.
-
-## 4. Relations entre les tables
-
-| Relation | Cardinalité | Description |
-|---|---|---|
-| categories → plantes | 1:N | Une catégorie contient plusieurs plantes. |
-| plantes ↔ fournisseurs | N:N | Une plante peut avoir plusieurs fournisseurs. |
-| clients → commandes | 1:N | Un client peut passer plusieurs commandes. |
-| commandes ↔ plantes | N:N | Une commande contient plusieurs plantes. |
-
-## 5. Contraintes d'intégrité
-
-Les contraintes suivantes assurent la cohérence des données :
-
-- PRIMARY KEY : identifie chaque enregistrement.
-- FOREIGN KEY : garantit l'intégrité référentielle.
-- NOT NULL : interdit les valeurs NULL.
-- UNIQUE : empêche les doublons.
-- CHECK : vérifie les règles métier.
-- DEFAULT : définit une valeur par défaut.
-- ON DELETE RESTRICT : empêche la suppression d'une catégorie contenant des plantes.
-- ON DELETE CASCADE : supprime les associations dépendantes lors de la suppression d'une plante ou d'un fournisseur.
-
-## 6. Modélisation ERD
-
-Le diagramme ERD représente les entités, leurs attributs, les clés primaires, les clés étrangères et les cardinalités.
-
-Le modèle a été réalisé avec dbdiagram.io et doit être mis à jour après la correction en binôme.
-
-![FloraDesk ERD](docs/erd.png)
-
-## 7. Organisation des fichiers SQL
+## 📁 Structure du projet
 
 ```text
-floradesk-db/
+FloraDesk-Shop/
 │
-├── docker-compose.yml
-├── schema.sql
-├── data.sql
+├── config/
+│   └── Database.php
+│
+├── classes/
+│   ├── User.php
+│   ├── Client.php
+│   ├── Gestionnaire.php
+│   ├── Plant.php
+│   ├── Order.php
+│   └── OrderDetail.php
+│
+├── controllers/
+│
+├── views/
+│
+├── docs/
+│   ├── diagramme-cas-utilisation.png
+│   └── diagramme-classes.png
+│
+├── assets/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── index.php
+├── login.php
+├── register.php
 └── README.md
 ```
 
-- `schema.sql` : création de la base de données et des tables.
-- `data.sql` : insertion des données de test.
-- `docker-compose.yml` : configuration des conteneurs MySQL et phpMyAdmin.
-- `README.md` : documentation du projet.
+## ⚙️ Installation et configuration
 
-## 8. Données de test
+### Prérequis
+- PHP 8 ou supérieur.
+- MySQL.
+- Apache ou un serveur PHP.
+- PDO et PDO MySQL.
 
-La base contient les données initiales suivantes :
+### Installation
 
-| Table | Nombre d'enregistrements |
-|---|---:|
-| categories | 5 |
-| plantes | 15 |
-| fournisseurs | 4 |
-| clients | 8 |
-| commandes | 10 |
+1. Cloner le projet :
 
-## 9. Auteur
+```bash
+git clone <URL_DU_REPOSITORY>
+```
 
-Projet réalisé dans le cadre du Sprint 4 – FloraDesk.
+2. Accéder au dossier :
+
+```bash
+cd FloraDesk-Shop
+```
+
+3. Configurer la connexion à la base de données dans le fichier `config/Database.php`.
+
+4. Importer la base de données FloraDesk dans MySQL.
+
+5. Lancer le serveur local et ouvrir le projet dans le navigateur.
+
+## 👨‍💻 Auteur
+
+**Karim Kouram**
+
+Projet réalisé dans le cadre de la formation YouCode.
+
+---
+
+🌿 **FloraDesk Shop – Une boutique en ligne pour simplifier l'achat et la gestion des plantes.**
